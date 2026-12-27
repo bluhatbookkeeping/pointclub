@@ -8,7 +8,8 @@ interface Flight { id: number; item: string; x0: number; y0: number; x1: number;
 const center = (id: string) => {
   const el = document.querySelector(`[data-seat="${id}"]`)
   if (!el) return null
-  const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + 34 }
+  // The seat element is a point at the avatar's centre.
+  const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }
 }
 
 /** Popcorn, tomatoes and roses flying between seats. Everyone sees them. */

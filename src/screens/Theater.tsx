@@ -160,7 +160,7 @@ export function Theater({ api, openVault, openPlanner, onLobby }: { api: RoomApi
     if (o === 'blockbuster') { voice.cleanJob(); blockbusterBurst() }
     else if (o === 'critics') { sfx.sparkle(); voice.closeEnough(); sparkleBurst() }
     else if (o === 'plottwist') { clearFx(); voice.compromised() }
-    setTimeout(() => setVerdict(null), 2600)
+    setTimeout(() => setVerdict(null), 1800)
   }
 
   const voteOf = (id: string) => roundVotes.find((v) => v.memberId === id)?.value ?? null
@@ -410,7 +410,7 @@ export function Theater({ api, openVault, openPlanner, onLobby }: { api: RoomApi
           </Card>
 
           {/* The table */}
-          <PokerTable theme={room?.theme === 'leidos' ? 'leidos' : 'vegas'} tableName={room?.tableName} faceUp={shown} votesIn={roundVotes.length} center={shown && result ? <Results result={result} /> : undefined} seats={here.map((m) => {
+          <PokerTable theme={room?.theme === 'leidos' ? 'leidos' : 'vegas'} tableName={room?.tableName} faceUp={shown} votesIn={roundVotes.length} seats={here.map((m) => {
             const v = voteOf(m.id)
             return {
               member: m, vote: v, isMe: m.id === me?.id, isHost: room?.hostId === m.id, dealer: room?.hostId === m.id && !room?.hostVotes,
@@ -429,6 +429,9 @@ export function Theater({ api, openVault, openPlanner, onLobby }: { api: RoomApi
             }
           })} />
           {room && !hostHere && <div className="text-center"><Button variant="outline" size="sm" onClick={actions.claimHost}><Crown /> No dealer right now. Be the dealer</Button></div>}
+
+          {/* Results sit under the table, never on the felt where they would cover cards. */}
+          {shown && result && <div className="flex justify-center" data-testid="results"><Results result={result} /></div>}
 
           {/* Results + host controls */}
           {current && current.points && !room?.revealed && (
@@ -520,7 +523,7 @@ function Results({ result }: { result: NonNullable<RoomApi['result']> }) {
   const max = Math.max(...entries.map((v) => result.counts[v]), 1)
   return (
     <motion.div initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ delay: 0.6 }}>
-      <Card className="bg-background/95"><CardContent className="px-5 py-3 flex items-end gap-6">
+      <Card className="bg-background/95"><CardContent className="px-5 py-3 flex flex-wrap items-end justify-center gap-x-6 gap-y-2">
         <div><div className="label">Average</div><div className="text-2xl font-semibold tabular-nums">{result.average ?? '–'}</div></div>
         <div><div className="label">Most votes</div><div className="text-2xl font-semibold text-accent tabular-nums">{result.suggested ?? '–'}</div></div>
         <Separator orientation="vertical" className="h-12" />

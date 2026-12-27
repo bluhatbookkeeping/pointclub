@@ -31,10 +31,12 @@ export function Verdict({ outcome, points }: { outcome: Outcome; points: string 
   if (outcome === 'none') return null
   const c = COPY[outcome]
   return (
-    <motion.div className="fixed inset-0 z-40 grid place-items-center pointer-events-none" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-      <motion.div initial={{ scale: 2.6, opacity: 0 }} animate={{ scale: 1, opacity: 1, rotate: c.rotate }} transition={{ type: 'spring', stiffness: 380, damping: 18 }} className="text-center">
-        <div className="stamp font-display font-bold text-8xl tracking-wide bg-white/80" style={{ color: c.color }}>{c.title}</div>
-        <div className="mt-4 inline-block bg-ink text-white rounded-md px-5 py-2 text-lg font-semibold uppercase tracking-wider">{c.sub(points)}</div>
+    // A ribbon over the story header at the top of the play area, so it never covers the cards on the table.
+    <motion.div className="pointer-events-none fixed inset-x-0 top-[68px] z-40 flex justify-center px-4 md:left-64" initial={{ opacity: 0, y: -12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -12 }}>
+      <motion.div initial={{ scale: 1.6, opacity: 0 }} animate={{ scale: 1, opacity: 1, rotate: c.rotate / 3 }} transition={{ type: 'spring', stiffness: 380, damping: 20 }}
+        className="flex flex-wrap items-center justify-center gap-3 rounded-xl bg-white/95 px-4 py-2 shadow-xl ring-1 ring-black/10" data-testid="verdict">
+        <span className="stamp font-display text-4xl font-bold tracking-wide" style={{ color: c.color, borderWidth: 4 }}>{c.title}</span>
+        <span className="rounded-md bg-ink px-3 py-1.5 text-sm font-semibold uppercase tracking-wider text-white">{c.sub(points)}</span>
       </motion.div>
     </motion.div>
   )
