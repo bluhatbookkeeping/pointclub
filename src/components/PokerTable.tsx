@@ -44,8 +44,36 @@ export function PokerTable({ seats, faceUp, votesIn, center, theme = 'vegas', ta
     const ro = new ResizeObserver(([e]) => setK(Math.max(0.5, Math.min(1, e.contentRect.width / 880))))
     ro.observe(el); return () => ro.disconnect()
   }, [])
-  return (
-    <div ref={rootRef} className="relative mx-auto mb-10 w-full max-w-[min(960px,calc((100vh-440px)*1.8125))] select-none" style={{ aspectRatio: `${FW} / ${FH}` }}>
+  return (<>
+    {/* Phones: a simple list of who's here and who has voted, instead of the oval table. */}
+    <div className="grid gap-1.5 md:hidden" data-testid="seat-list">
+      <div className="text-xs font-medium uppercase tracking-wider text-muted-foreground">{faceUp ? 'The hand' : `${votesIn} voted`} · {tableName || 'Point Club'}</div>
+      <div className="grid grid-cols-2 gap-1.5">
+        {ordered.map((s) => {
+          const out = s.vote === 'pass', coffee = s.vote === 'coffee'
+          const who = (
+            <button className="relative shrink-0 rounded-full" disabled={s.isMe} aria-label={s.member.name}>
+              <Avatar character={s.member.character} name={s.member.name} size={36} mood={s.mood} />
+              {s.isHost && <span className="absolute -right-1 -top-1 grid h-4 w-4 place-items-center rounded-full bg-white text-[9px] font-black text-black shadow ring-1 ring-black/20">D</span>}
+            </button>
+          )
+          return (
+            <motion.div key={s.member.id} data-seat-row={s.member.id} animate={s.nudged ? { x: [0, -6, 6, -4, 0] } : { x: 0 }} transition={{ duration: 0.6 }}
+              className={`flex items-center gap-2 rounded-lg border bg-background px-2 py-1.5 ${s.spotlight ? 'border-destructive/60 bg-amber-50' : ''} ${s.nudged ? 'ring-2 ring-primary/50' : ''}`}>
+              {s.menu ? <Popover><PopoverTrigger asChild>{who}</PopoverTrigger><PopoverContent className="flex w-auto max-w-[92vw] flex-wrap items-center gap-1 p-1.5">{s.menu}</PopoverContent></Popover> : who}
+              <div className="min-w-0 flex-1 leading-tight">
+                <div className="truncate text-sm font-semibold">{s.member.name}{s.isMe ? ' (you)' : ''}</div>
+                {s.spotlight && <div className="text-[10px] font-semibold uppercase tracking-wider text-destructive">Explain your vote</div>}
+                {!s.spotlight && <div className="text-[11px] text-muted-foreground">{s.dealer ? 'Dealer' : out ? 'Sitting out' : coffee ? '☕ Needs a break' : s.vote ? (faceUp ? 'Voted' : 'Voted ✓') : 'Thinking…'}</div>}
+              </div>
+              {!s.dealer && (faceUp && s.vote && !out ? <span className="grid h-9 min-w-[2rem] place-items-center rounded-md border bg-white px-1.5 font-display text-lg font-semibold text-ink shadow-sm" data-testid="row-card">{s.vote === 'coffee' ? '☕' : s.vote}</span>
+                : s.vote && !out && !coffee ? <span className="h-9 w-6 rounded-md shadow-sm" style={{ background: castById(s.member.character).color }} /> : null)}
+            </motion.div>
+          )
+        })}
+      </div>
+    </div>
+    <div ref={rootRef} className="relative mx-auto mb-10 hidden w-full md:block max-w-[min(960px,calc((100vh-440px)*1.8125))] select-none" style={{ aspectRatio: `${FW} / ${FH}` }}>
       {/* Table */}
       <div className="absolute rounded-full" style={{ left: `${(OX / FW) * 100}%`, top: `${(OY / FH) * 100}%`, width: `${(TW / FW) * 100}%`, height: `${(TH / FH) * 100}%` }}>
         <div className={`${L ? 'leidos-rail' : 'vegas-rail'} absolute inset-0 rounded-full`} />
@@ -114,7 +142,7 @@ export function PokerTable({ seats, faceUp, votesIn, center, theme = 'vegas', ta
         )
       })}
     </div>
-  )
+  </>)
 }
 
 const CHIP_COLORS = ['#c0392b', '#1f4fbf', '#111111', '#1e8449', '#7d3c98', '#d68910']

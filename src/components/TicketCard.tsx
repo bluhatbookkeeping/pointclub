@@ -7,11 +7,13 @@ const SUIT = '♠'
 /** A real-looking playing card in your hand. */
 export function TicketCard({ value, selected, onClick, disabled, color = '#FF5A36' }: { value: CardValue; selected?: boolean; onClick?: () => void; disabled?: boolean; color?: string }) {
   const l = label(value)
+  // On phones the cards wrap into two rows, so a picked card only lifts a little.
+  const small = typeof window !== 'undefined' && window.matchMedia?.('(max-width: 767px)').matches
   return (
     <motion.button
-      whileHover={disabled ? undefined : { y: -16, rotate: -2 }} animate={{ y: selected ? -26 : 0 }}
+      whileHover={disabled || small ? undefined : { y: -16, rotate: -2 }} animate={{ y: selected ? (small ? -8 : -26) : 0 }}
       onClick={onClick} disabled={disabled}
-      className="relative w-[72px] h-[104px] rounded-lg bg-white border border-ink/15 shadow-md disabled:opacity-50 text-ink"
+      className="relative w-[60px] h-[86px] md:w-[72px] md:h-[104px] rounded-lg bg-white border border-ink/15 shadow-md disabled:opacity-50 text-ink"
       style={selected ? { boxShadow: `0 0 0 3px ${color}, 0 14px 30px rgba(23,24,28,.2)` } : undefined}
       aria-pressed={selected} aria-label={`Vote ${value === 'coffee' ? 'coffee break' : value}`}>
       <span className="absolute top-1.5 left-2 text-xs font-display leading-none text-left" style={{ color: selected ? color : undefined }}>{l}<br /><span className="text-[10px]">{SUIT}</span></span>

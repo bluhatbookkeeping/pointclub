@@ -35,8 +35,8 @@ export function Verdict({ outcome, points }: { outcome: Outcome; points: string 
     <motion.div className="pointer-events-none fixed inset-x-0 top-[68px] z-40 flex justify-center px-4 md:left-64" initial={{ opacity: 0, y: -12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -12 }}>
       <motion.div initial={{ scale: 1.6, opacity: 0 }} animate={{ scale: 1, opacity: 1, rotate: c.rotate / 3 }} transition={{ type: 'spring', stiffness: 380, damping: 20 }}
         className="flex flex-wrap items-center justify-center gap-3 rounded-xl bg-white/95 px-4 py-2 shadow-xl ring-1 ring-black/10" data-testid="verdict">
-        <span className="stamp font-display text-4xl font-bold tracking-wide" style={{ color: c.color, borderWidth: 4 }}>{c.title}</span>
-        <span className="rounded-md bg-ink px-3 py-1.5 text-sm font-semibold uppercase tracking-wider text-white">{c.sub(points)}</span>
+        <span className="stamp font-display text-2xl font-bold tracking-wide md:text-4xl" style={{ color: c.color, borderWidth: 4 }}>{c.title}</span>
+        <span className="rounded-md bg-ink px-3 py-1.5 text-xs md:text-sm font-semibold uppercase tracking-wider text-white">{c.sub(points)}</span>
       </motion.div>
     </motion.div>
   )

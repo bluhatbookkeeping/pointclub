@@ -235,30 +235,30 @@ export function Theater({ api, openVault, openPlanner, onLobby }: { api: RoomApi
     <div className="min-h-screen flex flex-col">
       {/* Header */}
       <header className="sticky top-0 z-20 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-        <div className="flex h-14 items-center gap-3 px-4 whitespace-nowrap">
+        <div className="flex h-14 items-center gap-2 px-2 whitespace-nowrap sm:gap-3 sm:px-4">
           <Logo />
-          <Separator orientation="vertical" className="h-5" />
+          <Separator orientation="vertical" className="hidden h-5 sm:block" />
           <div className="flex min-w-0 items-center gap-2 text-sm">
-            <span className="font-medium">{sessionName(activeSprint?.name)}</span>
+            <span className="hidden font-medium sm:inline">{sessionName(activeSprint?.name)}</span>
             {activeSprint && <Popover>
-              <PopoverTrigger asChild><button className="rounded px-1 text-muted-foreground hover:bg-secondary hover:text-foreground" title="Change the meeting date" data-testid="session-date">· {sessionDate(activeSprint)}</button></PopoverTrigger>
+              <PopoverTrigger asChild><button className="hidden rounded px-1 text-muted-foreground sm:inline hover:bg-secondary hover:text-foreground" title="Change the meeting date" data-testid="session-date">· {sessionDate(activeSprint)}</button></PopoverTrigger>
               <PopoverContent className="w-auto p-3">
                 <label className="grid gap-1.5 text-sm"><span className="font-medium">Meeting date</span>
                   <Input type="date" defaultValue={sessionIso(activeSprint)} aria-label="Meeting date" onChange={(e) => e.target.value && actions.renameSprint({ meetingDate: e.target.value })} /></label>
               </PopoverContent>
             </Popover>}
             {activeSprint?.title && <span className="hidden truncate text-muted-foreground 2xl:inline">{activeSprint.title}</span>}
-            <Badge variant="secondary" className="whitespace-nowrap">{pointedCount}/{lineup.length} pointed · {totalPts} pts</Badge>
+            <Badge variant="secondary" className="hidden whitespace-nowrap md:inline-flex">{pointedCount}/{lineup.length} pointed · {totalPts} pts</Badge>
             {mode === 'local' && <Tooltip><TooltipTrigger asChild><Badge variant="destructive" className="whitespace-nowrap">Demo mode</Badge></TooltipTrigger><TooltipContent className="max-w-xs whitespace-normal">Team mode is off, so only tabs in this browser share the room. This only happens when running Point Club on your own computer.</TooltipContent></Tooltip>}
           </div>
           <div className="ml-auto flex shrink-0 items-center gap-1">
             {!isHost && me && <Button variant="outline" size="sm" data-testid="be-dealer" title="Take over as dealer: run the voting and show the hand"
               onClick={() => { const cur = members.find((m) => m.id === room?.hostId); if (!cur || confirm(`Take over as dealer from ${cur.name}?`)) actions.claimHost() }}><Crown /><span className="hidden lg:inline">Be the dealer</span></Button>}
-            {<Button variant="outline" size="sm" onClick={openPlanner} title="Plan stories: add stories, rank the backlog, pick the next session"><ListChecks /><span className="hidden lg:inline">Plan stories</span></Button>}
-            {isHost && <Button variant="outline" size="sm" onClick={() => setShowNewSprint(true)} title="Finish this session and save it to Past stories"><Clapperboard /><span className="hidden lg:inline">Finish session</span></Button>}
+            {<Button variant="outline" size="sm" className="hidden md:inline-flex" onClick={openPlanner} title="Plan stories: add stories, rank the backlog, pick the next session"><ListChecks /><span className="hidden lg:inline">Plan stories</span></Button>}
+            {isHost && <Button variant="outline" size="sm" className="hidden md:inline-flex" onClick={() => setShowNewSprint(true)} title="Finish this session and save it to Past stories"><Clapperboard /><span className="hidden lg:inline">Finish session</span></Button>}
             {isHost && (
               <Popover onOpenChange={(o) => o && setInvite(inviteEmail())}>
-                <PopoverTrigger asChild><Button variant="ghost" size="sm" title="Copy an email inviting the team, with this session's stories and links"><Mail /><span className="hidden lg:inline">Invite team</span></Button></PopoverTrigger>
+                <PopoverTrigger asChild><Button variant="ghost" size="sm" className="hidden md:inline-flex" title="Copy an email inviting the team, with this session's stories and links"><Mail /><span className="hidden lg:inline">Invite team</span></Button></PopoverTrigger>
                 <PopoverContent align="end" className="w-[30rem] grid gap-2">
                   <div className="text-sm font-medium">Invite the team</div>
                   <p className="text-xs text-muted-foreground">Click <b>Copy email</b>, then paste into Outlook, Gmail or Teams. Each story title links to ADO, and "Get access to the room" links to the table.</p>
@@ -272,11 +272,11 @@ export function Theater({ api, openVault, openPlanner, onLobby }: { api: RoomApi
                 </PopoverContent>
               </Popover>
             )}
-            <Button variant="ghost" size="sm" onClick={openVault} title="Past stories (every session's stories and votes)"><FolderOpen /><span className="hidden lg:inline">Past stories</span></Button>
-            <IconBtn tip={copied ? 'Copied!' : 'Copy room link'} onClick={copyLink}>{copied ? <Check /> : <Link2 />}</IconBtn>
-            <IconBtn tip={voices ? 'Turn voice lines off' : 'Turn voice lines on'} onClick={() => { setVoicesEnabled(!voices); setVoices(!voices) }}>{voices ? <MessageSquare /> : <MessageSquareOff />}</IconBtn>
+            <Button variant="ghost" size="sm" className="hidden md:inline-flex" onClick={openVault} title="Past stories (every session's stories and votes)"><FolderOpen /><span className="hidden lg:inline">Past stories</span></Button>
+            <IconBtn className="hidden md:inline-flex" tip={copied ? 'Copied!' : 'Copy room link'} onClick={copyLink}>{copied ? <Check /> : <Link2 />}</IconBtn>
+            <IconBtn className="hidden md:inline-flex" tip={voices ? 'Turn voice lines off' : 'Turn voice lines on'} onClick={() => { setVoicesEnabled(!voices); setVoices(!voices) }}>{voices ? <MessageSquare /> : <MessageSquareOff />}</IconBtn>
             {isHost && <Popover>
-              <PopoverTrigger asChild><Button variant="ghost" size="icon" aria-label="Table style" title="Table style and name" data-testid="table-style"><Palette /></Button></PopoverTrigger>
+              <PopoverTrigger asChild><Button variant="ghost" size="icon" className="hidden md:inline-flex" aria-label="Table style" title="Table style and name" data-testid="table-style"><Palette /></Button></PopoverTrigger>
               <PopoverContent align="end" className="grid w-72 gap-3">
                 <div className="text-sm font-medium">Table style</div>
                 <div className="grid grid-cols-2 gap-2">
@@ -302,7 +302,7 @@ export function Theater({ api, openVault, openPlanner, onLobby }: { api: RoomApi
 
       <div className="flex flex-1">
         {/* Sidebar */}
-        <aside className="w-64 shrink-0 border-r">
+        <aside className="hidden w-64 shrink-0 border-r md:block">
           <div className="sticky top-14 h-[calc(100vh-3.5rem)] overflow-y-auto overflow-x-hidden p-3">
             <div className="mb-2 flex items-baseline justify-between px-2">
               <span className="label" data-testid="session-label">{(() => { const done = lineup.filter((x) => x.points).length; const n = lineup.length
@@ -355,24 +355,24 @@ export function Theater({ api, openVault, openPlanner, onLobby }: { api: RoomApi
         </aside>
 
         {/* Main */}
-        <main className="flex-1 min-w-0 flex flex-col gap-4 p-6">
+        <main className="flex-1 min-w-0 flex flex-col gap-3 p-3 md:gap-4 md:p-6">
           {!begun && (
-            <div className="flex items-center gap-4 rounded-xl border-2 border-primary/30 bg-primary/[0.06] px-5 py-4" data-testid="start-banner">
+            <div className="flex flex-wrap items-center gap-3 rounded-xl border-2 border-primary/30 bg-primary/[0.06] px-4 py-3 md:gap-4 md:px-5 md:py-4" data-testid="start-banner">
               <div className="flex-1">
                 <div className="text-lg font-semibold">{activeSprint ? sessionName(activeSprint.name) : 'Refinement session'} · {sessionDate(activeSprint)}</div>
                 <div className="text-sm text-muted-foreground">{isHost
-                  ? (lineup.length ? <>Everyone here? <b className="text-foreground">Click any story on the left</b> to start pointing it. The music stops when you do.</> : 'Everyone here? Add stories with + Add a story or Plan stories, then click one to start.')
+                  ? (lineup.length ? <>Everyone here? <b className="text-foreground">Click any story on the left</b><span className="md:hidden"> (on a computer)</span> to start pointing it. The music stops when you do.</> : 'Everyone here? Add stories with + Add a story or Plan stories, then click one to start.')
                   : 'Grab a seat. The dealer will pick the first story.'}</div>
               </div>
               {!isHost && <span className="text-sm font-medium text-muted-foreground">Waiting for the dealer</span>}
             </div>
           )}
           <Card>
-            <CardContent className="px-5 py-4 flex items-start gap-4">
+            <CardContent className="px-4 py-3 flex flex-wrap items-start gap-3 md:px-5 md:py-4 md:gap-4">
               {current ? <>
                 <div className="flex-1 min-w-0">
                   <div className="label"><span className="text-accent">Now pointing</span> · Story {lineup.findIndex((s) => s.id === current.id) + 1} of {lineup.length}{room && room.round > 1 ? ` · Revote ${room.round - 1}` : ''}</div>
-                  <h1 className={cn('mt-1 font-semibold tracking-tight break-words line-clamp-3', current.title.length > 70 ? 'text-lg' : 'text-2xl')} title={current.title}>
+                  <h1 className={cn('mt-1 font-semibold tracking-tight break-words line-clamp-3', current.title.length > 70 ? 'text-base md:text-lg' : 'text-lg md:text-2xl')} title={current.title}>
                     <span className="font-mono text-accent">{current.number ? `#${current.number}` : ''}</span> {current.title}
                   </h1>
                   {current.note && <p className="mt-1 text-sm text-amber-800">Note: {current.note}</p>}
@@ -492,15 +492,15 @@ export function Theater({ api, openVault, openPlanner, onLobby }: { api: RoomApi
               <Button size="sm" variant="ghost" onClick={() => actions.setHostVotes(true)}>Vote too</Button>
             </div>
           ) : me?.status === 'here' ? (
-            <div className="grid justify-items-center gap-1 pb-2 pt-2">
+            <div className={cn(room?.revealed && 'hidden md:grid')}><div className="sticky bottom-0 z-10 -mx-3 grid justify-items-center gap-1 border-t bg-background/95 px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 backdrop-blur md:static md:mx-0 md:border-0 md:bg-transparent md:px-0 md:pb-2 md:backdrop-blur-none" data-testid="hand">
             {isHost && <Button size="sm" variant="ghost" className="text-xs text-muted-foreground" onClick={() => actions.setHostVotes(false)}>Just deal, don't vote</Button>}
             {current && !room?.revealed && (myVote === 'pass'
               ? <div className="flex items-center gap-2 text-sm text-muted-foreground" data-testid="sitting-out">You're sitting this one out. <Button size="sm" variant="ghost" onClick={() => actions.vote('pass')}>Vote after all</Button></div>
               : <Button size="sm" variant="ghost" className="text-xs text-muted-foreground" data-testid="sit-out" title="Skip voting on this story (e.g. you wrote it). Counts as done; left out of the result." onClick={() => actions.vote('pass')}>Sit this one out</Button>)}
-            <div className={cn('flex justify-center gap-3 rounded-xl transition', me && bump.includes(me.id) && 'animate-pulse ring-4 ring-primary/40')}>
+            <div className={cn('flex flex-wrap justify-center gap-1.5 rounded-xl transition md:flex-nowrap md:gap-3', me && bump.includes(me.id) && 'animate-pulse ring-4 ring-primary/40')}>
               {DECK.map((v) => <TicketCard key={v} value={v} color={me ? castById(me.character).color : undefined} selected={myVote === v} disabled={!current || !!current.points || !!room?.revealed} onClick={() => { sfx.pick(); actions.vote(v) }} />)}
             </div>
-            </div>
+            </div></div>
           ) : (
             <div className="flex items-center justify-center gap-3 pb-4 text-sm text-muted-foreground">You're marked away, so you're watching. <Button size="sm" onClick={() => actions.setStatus('here')}>Take my seat</Button></div>
           )}

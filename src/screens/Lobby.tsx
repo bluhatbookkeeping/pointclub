@@ -26,8 +26,8 @@ export function Lobby({ api, onEnter }: { api: RoomApi; onEnter: () => void }) {
   if (me && !editing) {
     const c = castById(me.character)
     return (
-      <div className="min-h-screen grid place-items-center p-6">
-        <Card className="relative w-[440px]">
+      <div className="min-h-screen grid place-items-center p-3 sm:p-6">
+        <Card className="relative w-full max-w-[440px]">
           <button className="absolute left-4 top-4 flex items-center gap-1 rounded-md px-2 py-1 text-sm text-muted-foreground hover:bg-secondary hover:text-foreground" data-testid="back-to-table"
             onClick={async () => { await actions.setStatus('here'); onEnter() }}><ArrowLeft className="h-4 w-4" /> Back to the table</button>
           <CardHeader className="items-center pt-12 text-center">
@@ -59,8 +59,8 @@ export function Lobby({ api, onEnter }: { api: RoomApi; onEnter: () => void }) {
   }
 
   return (
-    <div className="min-h-screen grid place-items-center p-6">
-      <Card className="w-[880px] max-w-full">
+    <div className="min-h-screen grid place-items-center p-3 sm:p-6">
+      <Card className="w-full max-w-[880px]">
         <CardHeader>
           <Logo />
           <CardTitle className="text-2xl pt-4">Pick your avatar</CardTitle>
@@ -81,12 +81,12 @@ export function Lobby({ api, onEnter }: { api: RoomApi; onEnter: () => void }) {
               <div className="mt-3 text-sm font-medium">New here? Pick an avatar and type your name</div>
             </div>
           )}
-          <div className="grid grid-cols-6 gap-2">
+          <div className="grid grid-cols-4 gap-1 sm:grid-cols-6 sm:gap-2">
             {CAST.map((c) => {
               const isTaken = taken.has(c.id), sel = character === c.id
               return (
                 <button key={c.id} disabled={isTaken} onClick={() => setCharacter(c.id)}
-                  className={cn('rounded-lg border p-3 flex flex-col items-center gap-2 transition-colors disabled:opacity-40', sel ? 'border-primary bg-secondary ring-1 ring-primary' : 'border-transparent hover:bg-secondary')}>
+                  className={cn('rounded-lg border p-1.5 sm:p-3 flex flex-col items-center gap-2 transition-colors disabled:opacity-40', sel ? 'border-primary bg-secondary ring-1 ring-primary' : 'border-transparent hover:bg-secondary')}>
                   <Avatar character={c.id} size={60} mood={sel ? 'cheer' : 'idle'} dim={isTaken} />
                   {isTaken && <span className="text-[10px] text-muted-foreground leading-tight">Taken</span>}
                 </button>
@@ -95,10 +95,10 @@ export function Lobby({ api, onEnter }: { api: RoomApi; onEnter: () => void }) {
           </div>
         </CardContent>
         <CardFooter>
-          <form className="flex w-full items-end gap-3" onSubmit={async (e) => { e.preventDefault(); if (!ready) return; if (me) await actions.updateMe({ name: name.trim(), character }); else await actions.join(name, character); onEnter() }}>
-            <div className="grid gap-1.5 flex-1 max-w-sm">
+          <form className="flex w-full flex-wrap items-end gap-3" onSubmit={async (e) => { e.preventDefault(); if (!ready) return; if (me) await actions.updateMe({ name: name.trim(), character }); else await actions.join(name, character); onEnter() }}>
+            <div className="grid gap-1.5 flex-1 min-w-[12rem] sm:max-w-sm">
               <Label htmlFor="name">First name</Label>
-              <Input id="name" placeholder="Your first name" value={name} onChange={(e) => setName(e.target.value)} autoFocus maxLength={24} />
+              <Input id="name" placeholder="Your first name" value={name} onChange={(e) => setName(e.target.value)} autoFocus={typeof window !== 'undefined' && window.innerWidth >= 768} maxLength={24} />
             </div>
             <div className="grid justify-items-end gap-1">
               {!character && <span className="text-xs text-amber-700" data-testid="pick-hint">Pick an avatar above first.</span>}

@@ -6,10 +6,13 @@ import { reactionFor } from '../lib/reactions'
 
 interface Flight { id: number; item: string; x0: number; y0: number; x1: number; y1: number }
 const center = (id: string) => {
-  const el = document.querySelector(`[data-seat="${id}"]`)
-  if (!el) return null
-  // The seat element is a point at the avatar's centre.
-  const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }
+  // The seat element is a point at the avatar's centre. On phones the table is hidden, so aim at the player's row instead.
+  const seat = document.querySelector(`[data-seat="${id}"]`)
+  const sr = seat?.getBoundingClientRect()
+  if (sr && (sr.top || sr.left)) return { x: sr.left + sr.width / 2, y: sr.top + sr.height / 2 }
+  const row = document.querySelector(`[data-seat-row="${id}"]`)
+  if (!row) return null
+  const r = row.getBoundingClientRect(); return { x: r.left + 30, y: r.top + r.height / 2 }
 }
 
 /** Popcorn, tomatoes and roses flying between seats. Everyone sees them. */
