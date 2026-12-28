@@ -19,7 +19,7 @@ import { SortableList } from '@/components/SortableList'
 import { NewSprint } from './NewSprint'
 import { Credits } from './Credits'
 import { CAST, castById } from '@/lib/cast'
-import { resetWalkIn, setMusicOff, setVoicesEnabled, voice, voicesEnabled, votingMusic, walkInMusic } from '@/lib/voice'
+import { resetWalkIn, setMusicOff, stopAllSound, setVoicesEnabled, voice, voicesEnabled, votingMusic, walkInMusic } from '@/lib/voice'
 import { blockbusterBurst, clearFx, sparkleBurst } from '@/lib/fx'
 import { isMuted, setMuted, sfx } from '@/lib/sounds'
 import { cn, sessionDate, sessionIso, sessionName } from '@/lib/utils'
@@ -294,7 +294,7 @@ export function Theater({ api, openVault, openPlanner, onLobby }: { api: RoomApi
             </Popover>}
             {isHost ? <IconBtn tip={musicOff ? 'Music is off for everyone. Click to turn it on' : 'Music is on for everyone. Click to turn it off'} data-testid="music-switch" onClick={() => actions.setMusicOff(!musicOff)}>{musicOff ? <MusicOff /> : <Music />}</IconBtn>
               : musicOff && <span className="text-xs text-muted-foreground" data-testid="music-off-note">Music off</span>}
-            <IconBtn tip={muted ? 'Unmute' : 'Mute'} onClick={() => { setMuted(!muted); setMute(!muted); votingMusic(muted ? votingNow : false); walkInMusic(muted ? !begun : false) }}>{muted ? <VolumeX /> : <Volume2 />}</IconBtn>
+            <IconBtn tip={muted ? 'Unmute' : 'Mute'} onClick={() => { setMuted(!muted); setMute(!muted); if (!muted) stopAllSound(); votingMusic(muted ? votingNow : false); walkInMusic(muted ? !begun : false) }}>{muted ? <VolumeX /> : <Volume2 />}</IconBtn>
             <IconBtn tip="My seat (lobby)" onClick={onLobby}>{me ? <Avatar character={me.character} name={me.name} size={26} /> : <UserRound />}</IconBtn>
           </div>
         </div>

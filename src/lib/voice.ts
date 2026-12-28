@@ -32,6 +32,18 @@ function fx(name: string, volume = 0.6) {
   a.play().catch(() => {})
 }
 
+/** iPhones and iPads don't let a page change a sound's volume, so fades never finish there.
+ *  On those devices music starts and stops straight away instead of fading. */
+const canFade = (() => { try { const t = new Audio(); t.volume = 0.5; return t.volume === 0.5 } catch { return false } })()
+
+/** Stop every piece of music and any voice line right now (the speaker button). */
+export function stopAllSound() {
+  if (fadeT) { clearInterval(fadeT); fadeT = null }
+  if (walkFade) { clearInterval(walkFade); walkFade = null }
+  if (walkCap) { clearTimeout(walkCap); walkCap = null }
+  for (const a of [thinking, walkIn, credits, speaking]) a?.pause()
+}
+
 const POINT_LINES = new Set(['1', '2', '3', '5', '8', '13', '21'])
 /** The dealer's table-wide music switch. Sound effects and voice lines are unaffected. */
 let musicOff = false
@@ -47,6 +59,7 @@ export function votingMusic(on: boolean, volume = 0.18) {
   const a = thinking
   if (fadeT) clearInterval(fadeT)
   if (on && a.paused) a.play().catch(() => {})
+  if (!canFade) { fadeT = null; if (!on) a.pause(); return }
   fadeT = setInterval(() => {
     const target = on ? volume : 0
     const v = a.volume + (target > a.volume ? 0.02 : -0.02)
@@ -55,16 +68,20 @@ export function votingMusic(on: boolean, volume = 0.18) {
   }, 50)
 }
 
+let credits: HTMLAudioElement | null = null
 /** Upbeat credits music. Returns a stop function that fades it out. Respects mute. */
 export function playMusic(name = 'credits', volume = 0.45, fadeAfterMs?: number): () => void {
   if (isMuted() || musicOff) return () => {}
+  credits?.pause()
   const a = new Audio(`/sfx/sfx/${name}.mp3`)
+  credits = a
   ;(window as any).__creditsMusic = a
   a.volume = volume
   a.play().catch(() => {})
   let fading = false
   const stop = () => {
     if (fading) return; fading = true
+    if (!canFade) { a.pause(); return }
     const step = () => { if (a.volume > 0.03) { a.volume = Math.max(0, a.volume - 0.03); setTimeout(step, 60) } else { a.pause() } }
     step()
   }
@@ -89,6 +106,7 @@ export function walkInMusic(on: boolean, volume = 0.3) {
     walkCap = setTimeout(() => { walkDone = true; walkInMusic(false) }, 60_000)
   }
   if (!on && walkCap) { clearTimeout(walkCap); walkCap = null }
+  if (!canFade) { walkFade = null; if (!on) a.pause(); return }
   walkFade = setInterval(() => {
     const target = on ? volume : 0
     a.volume = Math.abs(target - a.volume) < 0.02 ? target : Math.max(0, Math.min(1, a.volume + (target > a.volume ? 0.02 : -0.02)))
